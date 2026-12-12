@@ -1,4 +1,4 @@
-# Copyright 2024 Google LLC
+# Copyright 2024 Ying LI (Mr.Ying.LEE@gmail.com)
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -28,9 +28,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://a2ui.org/"
-Repository = "https://github.com/a2ui-project/a2ui/tree/main/python/a2ui_jupyter"
-Issues = "https://github.com/a2ui-project/a2ui/issues"
+Homepage = "https://github.com/MRYingLEE/a2ui-jupyter"
+Repository = "https://github.com/MRYingLEE/a2ui-jupyter.git"
+Issues = "https://github.com/MRYingLEE/a2ui-jupyter/issues"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
