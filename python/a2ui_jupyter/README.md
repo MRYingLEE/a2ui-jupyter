@@ -1,17 +1,49 @@
 # A2UI Jupyter renderer
 
 `a2ui-jupyter` displays A2UI v1.0 surfaces as notebook output in JupyterLab
-and JupyterLite, and forwards renderer messages to the kernel. It uses
-`anywidget` and the A2UI React renderer. The Python package requires Python
-3.11 or newer.
+and JupyterLite, forwards renderer messages to the kernel, and bundles the
+`a2ui_form` stdin helper. It uses `anywidget` and the A2UI React renderer. The
+Python package requires Python 3.11 or newer.
 
 ## Installation
 
-The package has not been published yet. After publication, install it with:
+Install the published package with:
 
 ```bash
-pip install a2ui-jupyter
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install a2ui-jupyter
 ```
+
+To test a build uploaded to TestPyPI, use the same virtual environment and
+install from TestPyPI. The extra index provides the package's dependencies,
+which are hosted on the regular PyPI index:
+
+```bash
+python -m pip install \
+  --index-url https://test.pypi.org/simple/ \
+  --extra-index-url https://pypi.org/simple/ \
+  a2ui-jupyter
+```
+
+On Debian and Ubuntu, installing into a virtual environment avoids the
+externally-managed-environment error raised by system Python.
+
+The distribution also exposes `a2ui_form` directly and re-exports its main
+entry points:
+
+```python
+from a2ui_jupyter import A2UIInputCancelled, a2ui_form_input
+
+try:
+    answer = a2ui_form_input([{"name": "name", "required": True}])
+except A2UIInputCancelled:
+    answer = None
+```
+
+`a2ui_form_input` requires a frontend with the A2UI stdin bridge, such as the
+enriched JupyterLite input frontend. See [`a2ui_form`](../a2ui_form/README.md)
+for the full helper API.
 
 The package has no kernel dependency. Install it into the environment of the
 Jupyter kernel that runs your notebook. The awaited methods need a kernel of a

@@ -15,7 +15,7 @@
 [project]
 name = "a2ui-jupyter"
 dynamic = ["version"]
-description = "Jupyter renderer for A2UI"
+description = "Jupyter renderer and form input helper for A2UI"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
@@ -68,6 +68,9 @@ core-metadata-version = "2.4"
 [tool.hatch.build.targets.sdist.force-include]
 "src/a2ui_jupyter/static/widget.js" = "src/a2ui_jupyter/static/widget.js"
 "src/a2ui_jupyter/static/widget.css" = "src/a2ui_jupyter/static/widget.css"
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
 
 [dependency-groups]
 dev = [

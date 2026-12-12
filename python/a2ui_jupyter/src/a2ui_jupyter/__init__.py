@@ -14,6 +14,21 @@
 
 """Jupyter renderer for A2UI."""
 
+from a2ui_form import (
+    A2UIInputCancelled,
+    A2UIInputError,
+    a2ui_form,
+    a2ui_form_input,
+    a2ui_input,
+)
+
 from .surface import A2UISurface
 
-__all__ = ["A2UISurface"]
+__all__ = [
+    "A2UIInputCancelled",
+    "A2UIInputError",
+    "A2UISurface",
+    "a2ui_form",
+    "a2ui_form_input",
+    "a2ui_input",
+]

@@ -9,8 +9,8 @@ monorepo.
 
 | Path | Package | Purpose |
 | --- | --- | --- |
-| `python/a2ui_jupyter` | `a2ui-jupyter` (PyPI) | anywidget-based renderer for A2UI surfaces in notebooks; ships the built widget bundle |
-| `python/a2ui_form` | `a2ui-form` (PyPI) | Ask for feedback with an A2UI form over Jupyter stdin |
+| `python/a2ui_jupyter` | `a2ui-jupyter` (PyPI) | anywidget renderer and bundled `a2ui_form` helper for notebook input; ships the built widget bundle |
+| `python/a2ui_form` | bundled in `a2ui-jupyter` (PyPI) | Ask for feedback with an A2UI form over Jupyter stdin |
 | `typescript/jupyter` | `@a2ui/jupyter` (not on npm) | Browser widget and JupyterLite adapter that build into `python/a2ui_jupyter` |
 | `typescript/form` | `@a2ui/form` (not on npm) | Form renderer used by `a2ui-form` |
 
@@ -40,8 +40,7 @@ After changing the renderer, rebuild and commit the updated
 
 ## Python
 
-Requires [uv](https://docs.astral.sh/uv/). `a2ui-jupyter` requires Python 3.11 or newer;
-`a2ui-form` requires Python 3.10 or newer.
+Requires [uv](https://docs.astral.sh/uv/). `a2ui-jupyter` requires Python 3.11 or newer.
 
 ```bash
 uv sync --all-packages
