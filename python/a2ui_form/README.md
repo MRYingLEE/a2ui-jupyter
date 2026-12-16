@@ -23,7 +23,10 @@ except A2UIInputCancelled:
 ```
 
 Use `a2ui_input(messages, submit=[...], cancel=[...])` to show arbitrary A2UI
-v1.0 messages; it returns `{"action", "context", "data"}`. `a2ui_form(fields)`
+v1.0 messages; it returns `{"action", "context", "data"}`. Component ids must
+be unique within a message and be identifiers: letters, digits and underscores,
+not starting with a digit (no hyphens). Messages that break this, or the other
+structure rules, raise `A2UIInputError` before anything is shown. `a2ui_form(fields)`
 returns the messages that `a2ui_form_input` shows.
 
 The package has no dependencies and works in Pyodide and xeus-python.

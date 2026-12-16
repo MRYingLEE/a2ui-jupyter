@@ -155,6 +155,22 @@ def _action_names(names: Any, minimum: int) -> list[str]:
     return result
 
 
+def _validate_component_ids(body: Any) -> None:
+    components = body.get("components") if isinstance(body, dict) else None
+    if not _is_list(components):
+        return
+    ids: set[str] = set()
+    for component in components:
+        component_id = component.get("id") if isinstance(component, dict) else None
+        if not isinstance(component_id, str):
+            _fail("Each component needs a string id")
+        if not component_id.isidentifier():
+            _fail(f"Component id '{component_id}' must be a valid UAX #31 identifier")
+        if component_id in ids:
+            _fail(f"Duplicate component ID found: {component_id}")
+        ids.add(component_id)
+
+
 def _validate_messages(messages: Any) -> list[dict[str, Any]]:
     if not _is_list(messages) or not 1 <= len(messages) <= MAX_MESSAGES:
         _fail(f"messages must be a list of 1 to {MAX_MESSAGES} A2UI messages")
@@ -180,6 +196,7 @@ def _validate_messages(messages: Any) -> list[dict[str, Any]]:
         surface_id = surface_id or found
         if found != surface_id:
             _fail("All messages must target the created surface")
+        _validate_component_ids(body)
     return copied
 
 

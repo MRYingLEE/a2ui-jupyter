@@ -46,6 +46,10 @@ const fixture = fixtureJson as unknown as {
 
 const messages = a2uiForm([{name: 'answer'}]);
 
+function surfaceWith(components: unknown[]): unknown[] {
+  return [{version: '1.0', createSurface: {surfaceId: 's', catalogId: 'c', components}}];
+}
+
 describe('A2UI input protocol', () => {
   it('round-trips a request between kernel and frontend', () => {
     const text = createA2uiInputRequest(messages, {prompt: 'Answer', cancel: []});
@@ -83,6 +87,25 @@ describe('A2UI input protocol', () => {
     expect(() =>
       parseA2uiInputRequest(`${A2UI_INPUT_MARKER}{"prompt":"",${valid.slice(1)}`),
     ).toThrow('Duplicate JSON key');
+  });
+
+  it.each([
+    ['a hyphenated component id', surfaceWith([{id: 'main-col', component: 'Column'}])],
+    ['a component id starting with a digit', surfaceWith([{id: '1col', component: 'Text'}])],
+    [
+      'a duplicate component id',
+      surfaceWith([
+        {id: 'a', component: 'Text'},
+        {id: 'a', component: 'Text'},
+      ]),
+    ],
+  ])('rejects %s', (_name, invalid) => {
+    expect(() => createA2uiInputRequest(invalid as unknown[])).toThrow(A2uiInputError);
+  });
+
+  it('accepts underscore and Unicode identifiers as component ids', () => {
+    const valid = surfaceWith([{id: '_main'}, {id: 'main_col'}, {id: '列1'}]);
+    expect(parseA2uiInputRequest(createA2uiInputRequest(valid))?.messages).toEqual(valid);
   });
 
   it('rejects requests over the size limit', () => {

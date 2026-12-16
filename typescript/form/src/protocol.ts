@@ -34,6 +34,7 @@ export const A2UI_INPUT_LIMITS = Object.freeze({
 
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9_.:-]{0,127}(?![\s\S])/;
 const ERROR_CODE = /^[a-z][a-z0-9_]{0,63}(?![\s\S])/;
+const COMPONENT_ID = /^[\p{XID_Start}_][\p{XID_Continue}]*(?![\s\S])/u;
 const OPERATIONS = ['createSurface', 'updateComponents', 'updateDataModel'] as const;
 
 export type JsonValue = null | boolean | number | string | JsonValue[] | {[key: string]: JsonValue};
@@ -226,9 +227,35 @@ function validActionNames(names: unknown, min: number): names is string[] {
 }
 
 /**
+ * The renderer rejects component ids that are not UAX #31 identifiers, and
+ * ids repeated within one message. Checking them here reports the problem to
+ * the kernel before the form is shown.
+ */
+function validateComponentIds(body: unknown): void {
+  const components = isPlainObject(body) ? body['components'] : undefined;
+  if (!Array.isArray(components)) {
+    return;
+  }
+  const ids = new Set<string>();
+  for (const component of components) {
+    const id = isPlainObject(component) ? component['id'] : undefined;
+    if (typeof id !== 'string') {
+      throw new A2uiInputError('Each component needs a string id');
+    }
+    if (!COMPONENT_ID.test(id)) {
+      throw new A2uiInputError(`Component id '${id}' must be a valid UAX #31 identifier`);
+    }
+    if (ids.has(id)) {
+      throw new A2uiInputError(`Duplicate component ID found: ${id}`);
+    }
+    ids.add(id);
+  }
+}
+
+/**
  * Check the structure the input protocol depends on: one surface, created by
- * the first message and never deleted. Full A2UI schema validation is left to
- * the renderer.
+ * the first message and never deleted, and well-formed component ids. Full
+ * A2UI schema validation is left to the renderer.
  */
 function validateMessages(messages: unknown): JsonObject[] {
   if (
@@ -265,6 +292,7 @@ function validateMessages(messages: unknown): JsonObject[] {
     if (id !== surfaceId) {
       throw new A2uiInputError('All messages must target the created surface');
     }
+    validateComponentIds(body);
   });
   return copied as JsonObject[];
 }

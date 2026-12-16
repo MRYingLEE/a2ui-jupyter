@@ -118,6 +118,34 @@ def test_invalid_requests_are_rejected(messages):
         create_request(messages)
 
 
+@pytest.mark.parametrize(
+    "components",
+    [
+        [{"id": "main-col", "component": "Column"}],
+        [{"id": "1col", "component": "Column"}],
+        [{"id": "a b", "component": "Text"}],
+        [{"component": "Text"}],
+        [{"id": "a", "component": "Text"}, {"id": "a", "component": "Text"}],
+    ],
+)
+def test_invalid_component_ids_are_rejected(components):
+    messages = [{
+        "version": "1.0",
+        "createSurface": {"surfaceId": "s", "catalogId": "c", "components": components},
+    }]
+    with pytest.raises(A2UIInputError):
+        create_request(messages)
+
+
+def test_unicode_and_underscore_component_ids_are_accepted():
+    components = [{"id": "_main"}, {"id": "main_col"}, {"id": "列1"}]
+    messages = [{
+        "version": "1.0",
+        "createSurface": {"surfaceId": "s", "catalogId": "c", "components": components},
+    }]
+    assert json.loads(create_request(messages)[len(MARKER) :])["messages"] == messages
+
+
 def test_invalid_action_names_are_rejected():
     messages = a2ui_form([{"name": "a"}])
     for options in (
